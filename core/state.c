@@ -192,6 +192,9 @@ int state_load(unsigned char *state)
     sms_cart_switch(~io_reg[0x0E]);
   }
 
+  /* Audio output history required for deterministic rollback replay. */
+  bufferptr += audio_context_load(&state[bufferptr]);
+
   return bufferptr;
 }
 
@@ -282,6 +285,9 @@ int state_save(unsigned char *state)
     /* MS cartridge hardware */
     bufferptr += sms_cart_context_save(&state[bufferptr]);
   }
+
+  /* Audio output history required for deterministic rollback replay. */
+  bufferptr += audio_context_save(&state[bufferptr]);
 
   /* return total size */
   return bufferptr;

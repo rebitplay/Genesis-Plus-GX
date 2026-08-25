@@ -39,6 +39,8 @@
 
 #include "shared.h"
 #include "blip_buf.h"
+#include "scd.h"
+#include "cdd.h"
 
 int8 audio_hard_disable = 0;
 
@@ -636,9 +638,47 @@ int sound_context_load(uint8 *state)
   return bufferptr;
 }
 
-/* Include the CD audio header files to get the cdd.audio variable */
-#include "scd.h"
-#include "cdd.h"
+int sound_buffer_context_save(uint8 *state)
+{
+  int i, bufferptr = 0;
+  int blip_state_size = blip_buffer_state_size();
+
+  save_param(fm_last, sizeof(fm_last));
+  save_param(cdd.audio, sizeof(cdd.audio));
+  for (i = 0; i < 4; i++)
+  {
+    if (snd.blips[i])
+    {
+      blip_save_buffer_state_data(snd.blips[i], &state[bufferptr]);
+    }
+    else
+    {
+      memset(&state[bufferptr], 0, blip_state_size);
+    }
+    bufferptr += blip_state_size;
+  }
+
+  return bufferptr;
+}
+
+int sound_buffer_context_load(uint8 *state)
+{
+  int i, bufferptr = 0;
+  int blip_state_size = blip_buffer_state_size();
+
+  load_param(fm_last, sizeof(fm_last));
+  load_param(cdd.audio, sizeof(cdd.audio));
+  for (i = 0; i < 4; i++)
+  {
+    if (snd.blips[i])
+    {
+      blip_load_buffer_state_data(snd.blips[i], &state[bufferptr]);
+    }
+    bufferptr += blip_state_size;
+  }
+
+  return bufferptr;
+}
 
 void save_sound_buffer()
 {

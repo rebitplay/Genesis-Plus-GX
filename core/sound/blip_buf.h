@@ -86,6 +86,11 @@ void blip_save_buffer_state(const blip_t *buf, blip_buffer_state_t *state);
 /** Restores buffer state (samples, accumulators, and offset) from a blip_buffer_state structure */
 void blip_load_buffer_state(blip_t *buf, const blip_buffer_state_t *state);
 
+/** Copies a buffer state to or from a fixed-size savestate payload. */
+int blip_buffer_state_size(void);
+void blip_save_buffer_state_data(const blip_t *buf, void *state);
+void blip_load_buffer_state_data(blip_t *buf, const void *state);
+
 /** Creates new blip_buffer_state. Returns pointer to new buffer,
 or NULL if insufficient memory. */
 blip_buffer_state_t* blip_new_buffer_state();

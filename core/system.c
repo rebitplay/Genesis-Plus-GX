@@ -188,6 +188,28 @@ void audio_set_equalizer(void)
   eq[0].hg = eq[1].hg = (double)(config.hg) / 100.0;
 }
 
+int audio_context_save(uint8 *state)
+{
+  int bufferptr = 0;
+
+  save_param(&llp, sizeof(llp));
+  save_param(&rrp, sizeof(rrp));
+  save_param(eq, sizeof(eq));
+  bufferptr += sound_buffer_context_save(&state[bufferptr]);
+  return bufferptr;
+}
+
+int audio_context_load(uint8 *state)
+{
+  int bufferptr = 0;
+
+  load_param(&llp, sizeof(llp));
+  load_param(&rrp, sizeof(rrp));
+  load_param(eq, sizeof(eq));
+  bufferptr += sound_buffer_context_load(&state[bufferptr]);
+  return bufferptr;
+}
+
 void audio_shutdown(void)
 {
   int i;
