@@ -582,6 +582,7 @@ int sound_context_save(uint8 *state)
   bufferptr += psg_context_save(&state[bufferptr]);
 
   save_param(&fm_cycles_start,sizeof(fm_cycles_start));
+  save_param(&fm_cycles_busy,sizeof(fm_cycles_busy));
 
   return bufferptr;
 }
@@ -634,6 +635,7 @@ int sound_context_load(uint8 *state)
 
   load_param(&fm_cycles_start,sizeof(fm_cycles_start));
   fm_cycles_count = fm_cycles_start;
+  load_param(&fm_cycles_busy,sizeof(fm_cycles_busy));
 
   return bufferptr;
 }

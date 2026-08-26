@@ -56,6 +56,36 @@ static struct
 
 static uint8 latch;
 
+#define GAMEPAD_CONTEXT_MAGIC 0x52425047u
+
+int gamepad_context_save(uint8 *state)
+{
+  int bufferptr = 0;
+  uint32 magic = GAMEPAD_CONTEXT_MAGIC;
+  save_param(&magic, sizeof(magic));
+  save_param(gamepad, sizeof(gamepad));
+  save_param(flipflop, sizeof(flipflop));
+  save_param(&latch, sizeof(latch));
+  save_param(input.pad, sizeof(input.pad));
+  return bufferptr;
+}
+
+int gamepad_context_load(uint8 *state)
+{
+  int bufferptr = 0;
+  uint32 magic;
+  load_param(&magic, sizeof(magic));
+  if (magic != GAMEPAD_CONTEXT_MAGIC)
+  {
+    return 0;
+  }
+  load_param(gamepad, sizeof(gamepad));
+  load_param(flipflop, sizeof(flipflop));
+  load_param(&latch, sizeof(latch));
+  load_param(input.pad, sizeof(input.pad));
+  return bufferptr;
+}
+
 
 void gamepad_reset(int port)
 {

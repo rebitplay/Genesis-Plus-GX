@@ -3326,11 +3326,15 @@ bool get_fast_savestates(void)
 
 bool retro_serialize(void *data, size_t size)
 { 
+   int used;
    fast_savestates = get_fast_savestates();
    if (size != STATE_SIZE)
       return FALSE;
 
-   state_save(data);
+   used = state_save(data);
+   if ((used <= 0) || ((size_t)used > size))
+      return FALSE;
+   memset((uint8_t *)data + used, 0, size - (size_t)used);
    if (fast_savestates) save_sound_buffer();
 
    return TRUE;

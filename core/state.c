@@ -37,6 +37,7 @@
  ****************************************************************************************/
 
 #include "shared.h"
+#include "input_hw/gamepad.h"
 
 int8 fast_savestates = false;
 int8 reset_do_not_clear_buffers = false;
@@ -155,6 +156,7 @@ int state_load(unsigned char *state)
     load_param(&tmp32, 4); m68k_set_reg(M68K_REG_ISP,tmp32);
 
     load_param(&m68k.cycles, sizeof(m68k.cycles));
+    load_param(&m68k.refresh_cycles, sizeof(m68k.refresh_cycles));
     load_param(&m68k.int_level, sizeof(m68k.int_level));
     load_param(&m68k.stopped, sizeof(m68k.stopped));
   }
@@ -194,6 +196,9 @@ int state_load(unsigned char *state)
 
   /* Audio output history required for deterministic rollback replay. */
   bufferptr += audio_context_load(&state[bufferptr]);
+
+  /* Controller protocol state required after divergent input prediction. */
+  bufferptr += gamepad_context_load(&state[bufferptr]);
 
   return bufferptr;
 }
@@ -257,6 +262,7 @@ int state_save(unsigned char *state)
     tmp32 = m68k_get_reg(M68K_REG_ISP); save_param(&tmp32, 4);
 
     save_param(&m68k.cycles, sizeof(m68k.cycles));
+    save_param(&m68k.refresh_cycles, sizeof(m68k.refresh_cycles));
     save_param(&m68k.int_level, sizeof(m68k.int_level));
     save_param(&m68k.stopped, sizeof(m68k.stopped));
   }
@@ -288,6 +294,9 @@ int state_save(unsigned char *state)
 
   /* Audio output history required for deterministic rollback replay. */
   bufferptr += audio_context_save(&state[bufferptr]);
+
+  /* Controller protocol state required after divergent input prediction. */
+  bufferptr += gamepad_context_save(&state[bufferptr]);
 
   /* return total size */
   return bufferptr;
